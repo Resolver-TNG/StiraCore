@@ -148,6 +148,7 @@
     "observability -> config",
     "observability -> control",
     "observability -> grants",
+    "observability -> labels",
     "observability -> progress",
     "observability -> providers",
     "observability -> scheduler",

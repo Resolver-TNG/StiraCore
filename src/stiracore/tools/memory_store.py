@@ -26,6 +26,7 @@ import yaml
 
 from stiracore.durable_dir import fsync_dir
 from stiracore.identity_paths import DEFAULT_READ_ONLY_PATHS, IdentityPathPolicy
+from stiracore.observability.persisted import note_write
 
 _LOG = logging.getLogger(__name__)
 
@@ -413,6 +414,8 @@ class MemoryStore:
                 os.link(temporary_path, path)
             else:
                 os.replace(temporary_path, path)
+            staged = layer is not MemoryLayer.EPISODIC and key.startswith("staging/")
+            note_write("staging" if staged else "memory_writes")
             if kept_times is not None:
                 self._fsync_directory(path.parent)
         finally:

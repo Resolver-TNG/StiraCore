@@ -616,6 +616,8 @@ def test_snapshot_and_stream_hold_what_turns_db_holds(stira):
     assert kinds["tool_start"] >= 1 and kinds["tool_end"] >= 1
     # The cost panel input: the tokens turns.db holds, per turn, with the model.
     ends = [payload for _, payload in rows if payload["type"] == "turn_end"]
+    # One automatic episode per turn. The memory_read adds no write.
+    assert all(end["persisted"] == {"memory_writes": 1} for end in ends)
     stored = {turn["turn_id"]: turn["usage"] for turn in turns if turn["usage"] is not None}
     assert len(stored) == 3
     for end in ends:

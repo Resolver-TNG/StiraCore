@@ -29,6 +29,7 @@ from .hooks import TOOL_DENY_CODES, TOOL_ERROR_CLASSES, ObservabilityEvent
 from .masking import MASK
 from .memory_injected import validate_memory_injected
 from .model_progress import ModelCallProgress, call_id, completed_data, model_id
+from .persisted import TurnPersistence, valid_persistence
 from .security import mask_secrets
 
 __all__ = [
@@ -317,6 +318,8 @@ def validate_event(event: Any) -> Mapping:
         for key, allowed in _TOOL_CODE_SETS.items():
             if key in data and not (isinstance(data[key], str) and data[key] in allowed):
                 raise ValueError(f"invalid tool_call {key}")
+    if kind == "turn.completed" and not valid_persistence(data):
+        raise ValueError("invalid turn persistence summary")
     if kind == "memory.injected":
         validate_memory_injected(data)
     for key in _PREVIEW_KEYS:
@@ -617,14 +620,26 @@ class ActiveTurn:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._turn_id: str | None = None
+        self._persistence: TurnPersistence | None = None
 
     def set(self, turn_id: str) -> None:
         with self._lock:
             self._turn_id = turn_id
+            self._persistence = TurnPersistence()
 
     def clear(self) -> None:
         with self._lock:
+            if self._persistence is not None:
+                self._persistence.clear()
+                self._persistence = None
             self._turn_id = None
+
+    def persistence(self, turn_id: str) -> dict:
+        # Server stop can finish the worker's turn from a different thread.
+        with self._lock:
+            if self._turn_id == turn_id and self._persistence is not None:
+                return self._persistence.snapshot()
+            return {}
 
     def current(self) -> str | None:
         with self._lock:
@@ -704,6 +719,8 @@ class TurnEventRecorder:
             self._count_drop(DROP_NO_ACTIVE_TURN)
             return None
         try:
+            if event_type == "turn.completed":
+                data = {**(data or {}), **self.active.persistence(turn_id)}
             event = self.store.append(turn_id, event_type, data or {})
         except Exception as error:  # noqa: BLE001 - never break a turn on telemetry
             # ValueError is the contract's refusal (sanitize_data / validate_event).

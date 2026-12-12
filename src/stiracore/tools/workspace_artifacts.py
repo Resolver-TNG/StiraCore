@@ -33,6 +33,7 @@ from typing import Any
 from strands.hooks import AfterToolCallEvent, HookProvider, HookRegistry
 
 from stiracore.observability.masking import mask_secrets
+from stiracore.observability.persisted import note_write
 
 from .file_editor_tool import EDITOR_TOOL_NAME, from_editor_path
 from .identity_tools import PATH_WRITE_TOOLS, editor_read_only
@@ -464,6 +465,7 @@ class WorkspaceArtifacts:
                     ),
                 )
             self._prune(ident)
+        note_write("workspace_files")
         return {"status": "registered", "id": ident, "version": version, "op": op}
 
     def _skip(self, reason: str) -> dict[str, Any]:

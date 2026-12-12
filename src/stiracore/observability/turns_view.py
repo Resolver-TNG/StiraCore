@@ -40,6 +40,7 @@ from ..core import breaker_reasons, hitl_reasons
 from ..core.engine import BreakLevel, HITLAction
 from ..providers.failure import REASONS as _FAILURE_REASONS
 from .activity import TOKEN_PRICES_EXTENSION, turn_cost
+from .persisted import valid_persistence
 from .turn_autostop import AUTO_STOP_REASONS
 from .turn_events import (
     EVENT_TYPES,
@@ -211,6 +212,10 @@ def page_event(row_id: int, event: Mapping, prices: Any = None) -> dict[str, Any
         out["message"] = " ".join(part for part in parts if part)
     elif kind == "turn.completed":
         out["type"] = "turn_end"
+        if valid_persistence(data):
+            for key in ("persisted", "external_sends", "external_sends_omitted"):
+                if data.get(key):
+                    out[key] = data[key]
         error = data.get("error")
         out["status"] = "error" if error else "success"
         if error:

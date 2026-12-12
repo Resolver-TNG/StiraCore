@@ -777,6 +777,17 @@ continues where the page left off, without a gap). An idle stream sends an SSE c
 15 s. A page that stops reading is dropped after 10,000 waiting frames (memory stays bounded;
 the turn goes on).
 
+What the turn saved (`turn.completed`, also `turn_end` in observability, #833):
+
+- `persisted` counts successful memory writes (`memory_writes`), writes to semantic or
+  procedural staging (`staging`, counted separately), and registered workspace file versions
+  (`workspace_files`). Rewrites count; unchanged registrations do not. No keys, paths or text.
+- `external_sends` lists the first 64 successful sends through `http_request`, `webhook_send`
+  or `oauth_api_call` (not read-only fetches). Each entry contains only `host` (masked if
+  sensitive) and `bytes` (UTF-8 request body size from tool arguments, including JSON encoding
+  for integrations, not wire traffic). No URL path, query, headers or body. `external_sends_omitted`
+  counts further sends. These fields need no payload capture; empty lists and zero counts are omitted.
+
 How a turn ends (`turn.completed.stop`):
 
 | `stop` | When | `error` |

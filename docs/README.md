@@ -140,5 +140,6 @@ Checked against `docs/adr/` by `tests/test_docs_sync.py`. / `tests/test_docs_syn
 | [0031](adr/0031-run-frame.md) | One run frame for every unattended run (YOLO window, grant, scheduled job): the shared limits, stop causes and record, with the trigger and the approver as options; the approval side and the autonomy side stay apart; no authority decision, stop path or file format changes | Proposed (2026-11-15; docs only) | module-map T1 |
 | [0032](adr/0032-thinking-modes.md) | Thinking modes: chain (converge) and diverge, chosen by the person per turn or job, default off, capped inside existing budgets, allow-listed trajectory event | Proposed (2026-11-15; docs only) | #430 |
 | [0034](adr/0034-unattended-chat-turn-stops.md) | A chat turn nobody watches: it stops at its next approval wait after the YOLO window ends, on an unanswered approval, or at fixed upper bounds (3600 s / 2,000,000 tokens) while no page reads it; a Stage button for the existing stop | Accepted (2026-11-16; implemented) | #680 |
+| [0035](adr/0035-neural-layered-dynamics.md) | Layered Neural State: saturation and recovery comparison | Proposed (2026-12-12; simulation only) | #850 |
 | [vigilance-bidirectional](adr/vigilance-bidirectional.md) | Bidirectional vigilance | Accepted | #76 |
 <!-- adr-index:end -->

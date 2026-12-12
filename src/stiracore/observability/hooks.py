@@ -43,6 +43,8 @@ from strands.hooks.events import (
     MessageAddedEvent,
 )
 
+from .persisted import note_send
+
 __all__ = [
     "DashboardHookProvider",
     "EventSink",
@@ -580,6 +582,8 @@ class DashboardHookProvider(HookProvider):
         status = _status(
             retry=retry, exception=exception, cancelled=cancelled, result_status=result_status
         )
+        if status == "success" and result_status == "success":
+            note_send(_field(tool_use, "name"), _field(tool_use, "input"))
         error_class = _error_class(event, status, exception)
         if error_class is not None:
             attributes["error_class"] = error_class
